@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리은하 천체 탐험대</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 관측소 사진첩: 우주 화면이라 의도적으로 어두운 단일 테마 (참고 앱 '우리은하 천체 탐험대'와 같은 모양) */
+:root{
+  --sky:#0a0c18;--panel:#12162b;--panel2:#191e38;--line:#2a3058;
+  --fg:#ebe9f7;--muted:#9a9dc2;--gold:#f2c14e;--gold-ink:#1a1405;
+  --open:#7fb1ff;--glob:#ffb46e;--emis:#ff6f86;--refl:#7fd0ff;--dark:#a49cb8;
+  --ok:#6fdc9a;--warn:#ffb46e;
+  --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{background:var(--sky);color:var(--fg)}
+body{margin:0;font-family:var(--body);font-size:16px;line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.title h1{font-size:clamp(30px,6vw,44px);line-height:1.1}
+.title p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.team{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.team label{font-size:13px;color:var(--muted)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;padding:8px 10px;min-height:40px}
+.score{font-family:var(--display);font-size:22px;background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:4px 16px;white-space:nowrap}
+.sync{font-size:13px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.sync.ok{color:var(--ok);border-color:var(--ok)}.sync.wait{color:var(--warn);border-color:var(--warn)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.tool{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-family:var(--display);font-size:16px;min-height:40px}
+.tool:hover{border-color:var(--gold)}
+#teacherBtn{margin-left:auto}
+#resetConfirm{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tabs{position:sticky;top:0;z-index:20;background:var(--sky);display:flex;gap:6px;margin:22px 0 18px;padding:8px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:0;padding:8px 14px;border-radius:8px;font-family:var(--display);font-size:19px;color:var(--muted);white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--panel2);color:var(--fg)}
+.tab .n{font-family:var(--mono);font-size:12px;margin-left:6px;color:var(--gold)}
+@media(max-width:520px){.tab{font-size:16px;padding:6px 8px}.tab .n{font-size:11px;margin-left:3px}}
+.banner{background:#4a1b22;color:#ffd7dd;padding:10px 16px;font-size:14px}
+/* 준비 */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.step .no{font-family:var(--display);font-size:30px;color:var(--gold);line-height:1}
+.step h3{font-size:21px;margin:6px 0}
+.step p,.step li{margin:0;color:var(--muted);font-size:15px}
+.step ul{margin:0;padding-left:18px}
+.step b{color:var(--fg);font-weight:400;font-family:var(--display);font-size:16px}
+.step a{color:var(--gold);font-weight:700}
+.keys{display:grid;gap:6px;margin-top:8px}
+.key{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:14px}
+.key b{color:var(--gold)}
+/* 미션 */
+.goal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px;display:grid;gap:10px}
+.goal h2{font-size:22px}.goal p{margin:0;color:var(--muted);font-size:14px}
+.zdots{display:flex;flex-wrap:wrap;gap:8px}
+.zdot{font-family:var(--display);font-size:16px;border:1px dashed var(--line);border-radius:999px;padding:3px 14px;color:var(--muted)}
+.zdot.done{border:1px solid var(--gold);background:var(--gold);color:var(--gold-ink)}
+.zone{margin-bottom:24px}
+.zone-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:10px}
+.zone-head h2{font-size:26px}.zone-head .sub{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--muted)}
+.thumb{display:grid;place-items:center;width:100%;aspect-ratio:16/10;background:radial-gradient(ellipse at 50% 50%,#1a1f40,#05060d 75%);color:var(--gold);font-family:var(--display);font-size:46px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.code{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.card .m{font-family:var(--display);font-size:20px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted)}
+.chip.south{border-color:var(--warn);color:var(--warn)}
+.chip.book{border-color:var(--gold);color:var(--gold)}
+.chip.type{color:var(--sky);border:0;font-weight:700}
+.nm{font-family:var(--display);font-size:22px;line-height:1.2}
+.sterm{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--gold);color:var(--gold-ink);border-radius:10px;padding:4px 12px 4px 6px;font-family:var(--mono);font-size:19px;font-weight:500;margin-top:4px;white-space:nowrap}
+.sterm .sl{font-family:var(--body);font-size:12px;font-weight:700;background:var(--gold-ink);color:var(--gold);border-radius:6px;padding:1px 6px}
+.salt{font-family:var(--mono);font-size:13px;color:var(--gold)}
+.mi{color:var(--muted);font-size:14px;margin-top:2px}
+.sbox{margin-top:14px;background:#2a2412;border:2px solid var(--gold);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.sbl{font-size:14px;color:var(--gold)}
+.sbrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.sbig{font-family:var(--mono);font-size:clamp(28px,6vw,38px);font-weight:500;color:#fff;letter-spacing:.02em;line-height:1.1}
+.sbalt{font-size:15px;color:var(--fg)}.sbalt b{font-family:var(--mono);font-weight:500;color:var(--gold);font-size:18px}
+.sbcopy{min-height:40px;padding:6px 14px;font-size:14px;color:var(--gold);border-color:var(--gold)}
+.stamp{position:absolute;top:10px;right:10px;font-family:var(--display);background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:2px 12px;font-size:15px;box-shadow:0 2px 10px #0008}
+.mates{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mate{font-size:12px;border-radius:999px;padding:1px 8px;background:#2a2412;color:var(--gold);border:1px solid #5a4a1a}
+.mate.me{background:var(--gold);color:var(--gold-ink)}
+/* 시트 */
+.overlay{position:fixed;inset:0;z-index:40;background:#03040acc;display:flex;align-items:flex-end;justify-content:center;padding-top:24px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;width:100%;max-width:680px;max-height:100%;overflow-y:auto;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+@media(min-width:700px){.overlay{align-items:center;padding:24px}.sheet{border-radius:18px;border-bottom:1px solid var(--line)}}
+.sheet-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.x{background:var(--panel2);border:0;border-radius:999px;width:40px;height:40px;flex:none;font-size:18px}
+.sheet h2{font-size:26px;line-height:1.2}
+.sheet .code{color:var(--gold);font-size:14px}
+.howto{background:var(--panel2);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:15px;margin-top:14px}
+.howto b{color:var(--gold);font-weight:700}.howto .alert{color:var(--warn)}
+.sec{margin-top:18px}.sec h3{font-size:20px;margin-bottom:6px}.sec p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.drop{display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:14px;min-height:150px;padding:14px;text-align:center;color:var(--muted);background:#0b0e1f;cursor:pointer;position:relative;overflow:hidden;margin-bottom:10px}
+.drop.has{display:block;border-style:solid;border-color:var(--gold);padding:0;background:#000;min-height:0}
+.drop img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;margin:0 auto}
+.drop b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--fg)}
+.drop.over{border-color:var(--gold)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+textarea,.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--fg);font:inherit;padding:10px 12px}
+textarea{min-height:80px;resize:vertical}
+.cnt{font-size:13px;color:var(--muted);text-align:right}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;min-height:44px}
+.opt:hover{border-color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--gold);background:#2a2412}
+.opt.right{border-color:var(--ok);background:#12301f}.opt.wrong{border-color:var(--emis);background:#3a1620}
+.cta{display:block;width:100%;margin-top:18px;background:var(--gold);color:var(--gold-ink);border:0;border-radius:12px;padding:14px;font-family:var(--display);font-size:21px}
+.cta[disabled]{opacity:.35;cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);min-height:44px}
+.need{font-size:13px;color:var(--warn);margin-top:8px}
+.bigimg{width:100%;border-radius:12px;display:block;background:#000;max-height:60vh;object-fit:contain;margin-top:12px}
+.verdict{margin-top:14px;padding:14px;border-radius:12px;background:var(--panel2)}
+.verdict .big{font-family:var(--display);font-size:24px}
+.verdict.good .big{color:var(--ok)}.verdict.miss .big{color:var(--warn)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:20px}
+.typebox{margin-top:12px;display:grid;gap:4px}
+.typebox .name{font-family:var(--display);font-size:22px}
+.fact{margin-top:12px;font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.mymemo{margin-top:12px;background:var(--panel2);border-radius:12px;padding:10px 14px;font-size:15px}
+.mymemo b{color:var(--gold);font-weight:400;font-family:var(--display)}
+.feed{display:grid;gap:10px;margin-top:12px}
+.fitem{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;background:var(--panel2);border-radius:12px;padding:8px;align-items:start}
+.fitem img,.fitem .ph{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#05060d;display:block}
+.fitem b{color:var(--gold);font-weight:400;font-family:var(--display)}
+.fitem p{margin:2px 0 0;font-size:14px}
+/* 갤러리 */
+.tstat{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px;color:var(--muted)}
+.tstat.ok span{color:var(--ok)}.tstat.err{border-color:var(--emis)}.tstat.err span{color:#ffb3c0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.tog{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--muted);min-height:40px}
+.tog[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.cmp-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cmp-top h2{font-size:26px}.cmp-top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.cols{display:grid;gap:12px;margin-bottom:18px}
+.col{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.col h3{font-size:22px;color:var(--c);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.col h3 small{font-family:var(--body);font-size:13px;color:var(--muted)}
+.col .gi .ph{aspect-ratio:4/3}
+.col .none{border:1px dashed var(--line);border-radius:12px;padding:24px 10px;text-align:center;color:var(--muted);font-size:14px}
+.points{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.points h3{font-size:21px;margin-bottom:8px}
+.points ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.points details{margin-top:12px}
+.points summary{cursor:pointer;font-family:var(--display);font-size:18px;color:var(--gold);min-height:44px;display:flex;align-items:center}
+.ans{overflow-x:auto}.ans table{min-width:480px;font-size:14px;border:1px solid var(--line);border-radius:10px}
+.ans th[scope=row]{color:var(--muted);font-weight:400;white-space:nowrap}
+@media(max-width:600px){.col{padding:8px}.col h3{font-size:17px}.col h3 small{display:none}.col .gi .lbl{padding:6px}.col .gi .lbl b{font-size:14px}}
+.shelf{margin-bottom:24px}
+.shelf-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:10px}
+.shelf-head h2{font-size:24px}.shelf-head .sub{color:var(--muted);font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;align-self:center}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gi{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column}
+.gi .ph{aspect-ratio:4/3;background:#05060d;display:grid;place-items:center;color:var(--muted);font-size:13px;overflow:hidden}
+.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gi .lbl{padding:8px 10px;font-size:14px;display:grid;gap:2px}
+.gi .lbl b{font-family:var(--display);font-weight:400;font-size:17px}
+.gi .lbl small{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi.empty{display:grid;place-items:center;aspect-ratio:4/3.6;color:var(--muted);font-family:var(--display);font-size:16px;border-style:dashed;text-align:center;padding:10px}
+/* 기록표 */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{border-top:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+thead th{background:var(--panel2);color:var(--muted);font-weight:400;border-top:0}
+td.grp{font-family:var(--display);font-size:20px;background:var(--panel);text-align:center;vertical-align:middle;width:5em}
+td .in{min-height:44px}
+td .who{font-size:12px;color:var(--muted);margin-top:4px}
+.tname{font-family:var(--display);font-size:18px}
+.sum{display:grid;gap:14px;margin-top:20px}
+.qbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.qbox h3{font-size:20px;margin-bottom:8px}
+.saved{font-size:13px;color:var(--ok);margin-left:8px}
+.others{display:grid;gap:6px;margin-top:10px}
+.others div{background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:14px}
+.others b{color:var(--gold);font-weight:400;font-family:var(--display)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:20px}
+.note h3{font-size:22px;margin-bottom:8px}
+.note table{min-width:0;font-size:14px}
+.lockmsg{color:var(--muted);font-size:14px;margin:0 0 12px}
+/* 퀴즈 */
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.qcard h3{font-size:20px;margin-bottom:10px}
+.qcard .num{font-family:var(--mono);color:var(--gold);font-size:13px;display:block;margin-bottom:2px}
+.expl{margin-top:10px;font-size:15px;color:var(--muted)}
+/* 발표 */
+.present{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 30%,#1d2350,var(--sky) 70%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;text-align:center;padding:24px 16px;overflow-y:auto}
+.pslide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;max-width:1100px}
+.ptitle{font-family:var(--display);font-size:clamp(40px,8vw,80px);line-height:1}
+.pkind{font-family:var(--display);font-size:clamp(28px,4.5vw,44px)}
+.pbig{font-family:var(--display);font-size:clamp(26px,5vw,46px);color:var(--gold)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;width:100%}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.pcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
+.pcard div{padding:10px 14px;font-size:clamp(14px,1.8vw,18px)}
+.pcard b{font-family:var(--display);font-weight:400;color:var(--gold);font-size:1.15em}
+.pdesc{color:var(--muted);max-width:760px;font-size:clamp(15px,2vw,19px)}
+.pnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.pcount{font-family:var(--mono);color:var(--muted);min-width:5em}
+/* 선생님 */
+.teachbar{position:sticky;top:0;z-index:25;background:#3a2c08;border-bottom:1px solid var(--gold)}
+.teachbar .in2{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;font-size:14px;color:#ffe9b0}
+.teachbar b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--gold)}
+.pinbox{display:grid;gap:10px;margin-top:14px}
+.pinbox input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;font-size:22px;padding:10px 12px;letter-spacing:.3em}
+.dash{position:fixed;inset:0;z-index:45;background:var(--sky);overflow-y:auto}
+.dash-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dash-top h2{font-size:28px}
+.dash-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.matrix{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.matrix table{min-width:640px;font-size:14px}
+.matrix th,.matrix td{text-align:center;border-left:1px solid var(--line);padding:6px}
+.matrix th:first-child,.matrix td:first-child{text-align:left;font-family:var(--display);font-size:16px;border-left:0;white-space:nowrap}
+.mcell{background:none;border:0;width:100%;min-height:36px;border-radius:6px;font-variant-numeric:tabular-nums}
+.mcell.on{background:#2a2412;color:var(--gold)}
+.dgal .gi .lbl .hide{margin-top:6px;font-size:13px;padding:4px 8px;min-height:32px}
+.gi.hidden{opacity:.35}
+.credit{text-align:center;color:var(--muted);font-size:14px;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.footer{margin-top:30px;color:var(--muted);font-size:13px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease-out}
+@media(max-width:560px){.nm{font-size:18px}.sterm{font-size:15px;padding:3px 8px 3px 4px;gap:5px;white-space:normal}.sterm .sl{font-size:11px}.salt{font-size:12px;overflow-wrap:anywhere}.grid{grid-template-columns:1fr 1fr;gap:10px}.card .m{font-size:16px}.card .body{padding:10px}.gal{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" hidden></div>
+<div class="teachbar" id="teachbar" hidden><div class="in2"><b>교사 모드</b><span>여기서 하는 탐사는 시트에 기록되지 않아요.</span><button class="tool" id="tbDash">캡처 현황 보기</button><button class="tool" id="tbExit">교사 모드 끝내기</button></div></div>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>우리은하 천체 탐험대</h1>
+      <p>스텔라리움에서 성단과 성운을 찾아 캡처하고, 본 대로 기록해 모둠 사진첩을 채워요.</p>
+    </div>
+    <div class="team">
+      <label for="clsSel">반</label><select id="clsSel"></select>
+      <label for="teamSel">모둠</label><select id="teamSel"></select>
+      <label for="numSel">번호</label><select id="numSel"></select>
+      <span class="score" id="scoreBadge">★ 0</span>
+      <span class="sync" id="syncPill">전송 준비</span>
+    </div>
+  </header>
+  <div class="tools">
+    <button class="tool" id="presentBtn">발표 화면</button>
+    <button class="tool" id="resetBtn">처음부터 다시</button>
+    <button class="tool" id="teacherBtn">선생님</button>
+    <span id="resetConfirm" hidden>정말 이 기기의 기록을 지울까요? (선생님께 보낸 기록은 남아요) <button class="tool" id="resetYes">지우기</button> <button class="tool" id="resetNo">취소</button></span>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="mission" aria-selected="true">탐사 미션<span class="n" id="nMission"></span></button>
+    <button class="tab" role="tab" data-tab="gallery" aria-selected="false">모둠 사진첩<span class="n" id="nGallery"></span></button>
+    <button class="tab" role="tab" data-tab="ccmp" aria-selected="false">성단 비교</button>
+    <button class="tab" role="tab" data-tab="ncmp" aria-selected="false">성운 비교</button>
+  </nav>
+
+  <section id="tab-mission">
+    <div class="goal" id="goal"></div>
+    <div id="missionGrid"></div>
+  </section>
+
+  <section id="tab-ccmp" hidden><div class="cmp" data-g="성단"></div></section>
+  <section id="tab-ncmp" hidden><div class="cmp" data-g="성운"></div></section>
+  <section id="tab-gallery" hidden>
+    <div class="tstat" id="teamStat"><span>모둠 기록 불러오는 중...</span>
+      <div class="seg"><button class="tog" id="vTeam" aria-pressed="true">우리 모둠</button><button class="tog" id="vClass" aria-pressed="false">우리 반 전체</button><button class="tog" id="teamReload">새로고침</button></div></div>
+    <div id="galShelves"></div>
+  </section>
+
+
+</div>
+
+<footer class="credit">@연우쌤</footer>
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="present" id="present" hidden></div>
+<div class="dash" id="dash" hidden><div class="wrap">
+  <div class="dash-top"><h2>캡처 현황</h2>
+    <div class="dash-ctrl"><select id="dCls" aria-label="반"></select><button class="ghost" id="dRefresh">새로고침</button><span class="sync" id="dStatus"></span><button class="ghost" id="dClose">닫기</button></div></div>
+  <p class="lockmsg">숫자는 그 모둠이 찾은 천체 수예요. 칸을 누르면 그 모둠의 캡처가 아래에 나와요. 알맞지 않은 사진은 숨길 수 있어요.</p>
+  <div class="matrix" id="dMatrix"></div>
+  <div id="dGal" class="dgal"></div>
+</div></div>
+
+<script>
+window.addEventListener('error',function(e){var b=document.getElementById('banner');if(!b)return;b.textContent=window.__appReady?('앱 오류가 났어요. 페이지를 새로고침해 주세요. ('+(e.message||'')+')'):('설정 오류: '+(e.message||'')+' (CONFIG의 따옴표와 쉼표를 확인하세요)');b.hidden=false});
+</script>
+<!-- ===== 설정: 이 부분만 고치세요 ===== -->
+<script>
+const CONFIG = {
+  // 구글 Apps Script 웹 앱 주소 (배포 후 받은 /exec 로 끝나는 주소). 비워 두면 이 기기에만 저장돼요.
+  GAS_URL: "https://script.google.com/macros/s/AKfycbwoLPPreQNcryNrhoNSPRJYz10WXyxmBHmV0XhyAhAhVRDDjYSP1GbRfUfB8wkzi5-s6g/exec",
+  // 반 목록 (학교에 맞게 고치세요)
+  CLASSES: ["2-1","2-2","2-3","2-4","2-5"],
+  // 모둠 수
+  TEAMS: 8,
+  // 반별 마지막 번호 (가장 큰 번호)
+  STUDENTS: 33
+};
+</script>
+<!-- ===== 설정 끝 ===== -->
+
+<script>
+/* ---------- 천체 자료 ---------- */
+const TYPES={
+  open:{name:'산개 성단',group:'성단',color:'var(--open)',desc:'수십~수만 개의 별이 일정한 모양 없이 모여 있어요. 파란색의 젊은 별이 많아요.',where:'주로 우리은하의 나선팔'},
+  globular:{name:'구상 성단',group:'성단',color:'var(--glob)',desc:'수만~수십만 개의 별이 공 모양으로 빽빽하게 모여 있어요. 붉은색의 늙은 별이 많아요.',where:'우리은하 중심부와 원반을 둘러싼 구형 공간'},
+  emission:{name:'방출 성운',group:'성운',color:'var(--emis)',desc:'근처의 뜨거운 별에서 에너지를 받아 가스가 스스로 붉은빛을 내요.',where:'주로 우리은하의 나선팔'},
+  reflection:{name:'반사 성운',group:'성운',color:'var(--refl)',desc:'스스로 빛을 내지 못하고 주변 별빛을 반사해서 파랗게 보여요.',where:'주로 우리은하의 나선팔'},
+  dark:{name:'암흑 성운',group:'성운',color:'var(--dark)',desc:'가스와 먼지가 뒤에서 오는 별빛을 가려 검게 보여요.',where:'주로 우리은하의 나선팔'}};
+const ORDER=['open','globular','emission','reflection','dark'];
+const OBJ=[
+ {id:'beehive',type:'open',name:'벌집 성단',code:'NGC 2632',alt:'M44',con:'게자리',book:1,mission:'벌들이 모여 사는 집을 찾아라',fact:'맨눈으로는 희미한 얼룩처럼 보여서, 망원경이 나오기 전에는 별 무리가 아니라 구름으로 여겼대요.'},
+ {id:'jewelbox',type:'open',name:'보석 상자',code:'NGC 4755',alt:'Jewel Box',con:'남십자자리',south:1,book:1,mission:'남쪽 하늘의 보석 상자를 열어라',fact:'파란 별들 사이에 붉은 별이 하나 박혀 있어서 보석함처럼 보여요.'},
+ {id:'pleiades',type:'open',name:'좀생이성단 (플레이아데스)',code:'M45',alt:'Pleiades',con:'황소자리',mission:'겨울밤의 일곱 자매를 찾아라',fact:'우리 조상들은 좀생이별이라 불렀어요. 맨눈으로도 6~7개의 별이 보여요.'},
+ {id:'tuc47',type:'globular',name:'큰부리새자리 47',code:'NGC 104',alt:'47 Tuc',con:'큰부리새자리',south:1,book:1,mission:'큰부리새가 품은 별 공을 찾아라',fact:'수십만 개가 넘는 별이 좁은 공간에 몰려 있어요. 밤하늘에서 두 번째로 밝은 구상 성단이에요.'},
+ {id:'omega',type:'globular',name:'센타우루스자리 오메가 성단',code:'NGC 5139',alt:'Omega Centauri',con:'센타우루스자리',south:1,book:1,mission:'우리은하에서 가장 큰 별 공을 찾아라',fact:'별이 약 1000만 개나 모여 있는, 우리은하에서 가장 큰 구상 성단이에요.'},
+ {id:'m80',type:'globular',name:'전갈자리 M80 성단',code:'NGC 6093',alt:'M80',con:'전갈자리',mission:'전갈의 심장 근처에 숨은 별 공을 찾아라',fact:'전갈자리의 붉은 별 안타레스 근처에 있어요. 우리은하에서 별이 가장 빽빽하게 모인 구상 성단 중 하나예요.'},
+ {id:'crescent',type:'emission',name:'초승달 성운',code:'NGC 6888',alt:'Crescent Nebula',con:'백조자리',book:1,mission:'백조자리의 초승달을 찾아라',fact:'아주 무겁고 뜨거운 별이 내뿜는 강한 바람이 주변 가스를 밀어내 거품처럼 만든 성운이에요.'},
+ {id:'chicken',type:'emission',name:'달리는 닭 성운',code:'C 100',alt:'IC 2944',con:'센타우루스자리',south:1,book:1,mission:'하늘을 달리는 닭을 잡아라',fact:'모양이 달리는 닭 같다고 붙은 별명이에요. 이 안에서 지금도 새 별이 태어나고 있어요.'},
+ {id:'rosette',type:'emission',name:'장미 성운',code:'NGC 2237',alt:'Rosette Nebula',con:'외뿔소자리',mission:'우주에 핀 장미를 찾아라',fact:'가운데 구멍은 안쪽 젊은 별들의 빛과 바람이 가스를 날려 버려서 생겼어요.'},
+ {id:'runningman',type:'reflection',name:'런닝맨 성운',code:'NGC 1973',alt:'Running Man',con:'오리온자리',book:1,mission:'오리온자리에서 달리는 사람을 찾아라',fact:'오리온 대성운 바로 위에 있어요. 어두운 먼지 줄무늬가 달리는 사람 모양을 만들어요.'},
+ {id:'iris',type:'reflection',name:'아이리스 성운',code:'C 4',alt:'NGC 7023',con:'세페우스자리',book:1,mission:'세페우스자리의 붓꽃을 찾아라',fact:'아이리스는 붓꽃이라는 뜻이에요. 가운데 밝은 별의 빛을 먼지가 반사해 파랗게 피어나요.'},
+ {id:'witchhead',type:'reflection',name:'마귀할멈 성운',code:'IC 2118',alt:'Witch Head Nebula',con:'에리다누스자리',mission:'리겔 옆에서 마귀할멈의 옆얼굴을 찾아라',fact:'오리온자리의 밝은 별 리겔의 빛을 먼지가 반사해 파랗게 보여요. 옆에서 본 마귀할멈 얼굴을 닮았어요.'},
+ {id:'coalsack',type:'dark',name:'석탄 포대 성운',code:'C 99',alt:'Coalsack',con:'남십자자리',south:1,book:1,mission:'은하수에 뚫린 검은 구멍을 찾아라',fact:'남반구에서는 맨눈으로도 은하수 한가운데 구멍이 난 것처럼 보여요.'},
+ {id:'horsehead',type:'dark',name:'말머리 성운',code:'Barnard 33',alt:'Horsehead',con:'오리온자리',mission:'오리온자리의 말 그림자를 찾아라',fact:'뒤쪽의 붉은 방출 성운 빛을 먼지 구름이 가려서 말 머리 그림자처럼 보여요.'},
+ {id:'shark',type:'dark',name:'상어 성운',code:'LDN 1235',alt:'Dark Shark Nebula',con:'세페우스자리',mission:'북쪽 하늘을 헤엄치는 검은 상어를 찾아라',tip:'검은 상어 모양이 화면에 꽉 차게 확대해서 캡처해요.',fact:'짙은 먼지 구름이 뒤쪽 별빛을 가려 검은 상어 모양으로 보여요. 세페우스자리에 있어서 우리나라에서는 거의 1년 내내 볼 수 있어요.'}];
+const OBJ_BY=Object.fromEntries(OBJ.map(o=>[o.id,o]));
+const truth=t=>({open:{kind:'stars',shape:'scatter',color:'blue'},globular:{kind:'stars',shape:'ball',color:'warm'},emission:{kind:'cloud',ccolor:'red'},reflection:{kind:'cloud',ccolor:'blue'},dark:{kind:'cloud',ccolor:'black'}})[t];
+
+/* ---------- 상태 ---------- */
+const KEY='mw-capture-v1';
+const CFG=(typeof CONFIG==='object'&&CONFIG)||{};
+const GAS=String(CFG.GAS_URL||'').replace(/[“”‘’]/g,'').trim();
+const CLASSES=Array.isArray(CFG.CLASSES)&&CFG.CLASSES.length?CFG.CLASSES.map(String):['2-1'];
+const NTEAMS=+CFG.TEAMS||8,NSTU=+CFG.STUDENTS||32;
+let S={cls:CLASSES[0],teamNo:'1',num:'',found:{},quiz:{},feat:{},sum:{},queue:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+['found','quiz','feat','sum'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!Array.isArray(S.queue))S.queue=[];
+let TEACH=false,SAVED=null;
+function save(){if(TEACH)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const teamLabel=()=>`${S.cls}반 ${S.teamNo}모둠`;
+const meLabel=()=>`${S.cls}반 ${S.teamNo}모둠 ${S.num}번`;
+const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function normCls(c){c=String(c==null?'':c).trim();const m=c.match(/^(\d{4})-(\d{2})-(\d{2})T/);if(m)return`${+m[2]}-${+m[3]}`;return c}
+
+/* ---------- 사진 저장 (이 기기: IndexedDB) ---------- */
+let idb=null;
+const idbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('mw-capture',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('img');d.createObjectStore('pending')};r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>res(null)}catch(e){res(null)}});
+function idbDo(store,mode,fn){return new Promise(res=>{if(!idb)return res(null);try{const tx=idb.transaction(store,mode),st=tx.objectStore(store);const rq=fn(st);tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>res(null)}catch(e){res(null)}})}
+const imgPut=(k,v)=>idbDo('img','readwrite',s=>s.put(v,k));
+const imgGet=k=>idbDo('img','readonly',s=>s.get(k));
+const imgDel=k=>idbDo('img','readwrite',s=>s.delete(k));
+const penPut=(k,v)=>idbDo('pending','readwrite',s=>s.put(v,k));
+const penDel=k=>idbDo('pending','readwrite',s=>s.delete(k));
+const penAll=()=>idbDo('pending','readonly',s=>s.getAll());
+const penClear=()=>idbDo('pending','readwrite',s=>s.clear());
+const imgClear=()=>idbDo('img','readwrite',s=>s.clear());
+
+/* 사진 주소 캐시: 내 기기 사진(uid) 또는 시트에 올라간 사진(fileId) */
+const URLS=new Map();
+async function photoURL(rec){
+  if(rec.uid&&URLS.has('u'+rec.uid))return URLS.get('u'+rec.uid);
+  if(rec.uid){const b=await imgGet(rec.uid);if(b){const u=await dataURL(b);if(u){URLS.set('u'+rec.uid,u);return u}}}
+  if(!rec.fileId||!GAS)return null;
+  const k='f'+rec.fileId;if(URLS.has(k))return URLS.get(k);
+  const p=(async()=>{try{const r=await fetch(`${GAS}?mode=img&id=${encodeURIComponent(rec.fileId)}`,{cache:'force-cache'});const j=await r.json();if(!j.ok)return null;
+      return`data:${String(j.mime||'image/jpeg').replace(/[^\w\/.+-]/g,'')};base64,${String(j.data).replace(/[^A-Za-z0-9+\/=]/g,'')}`}catch(e){return null}})();
+  URLS.set(k,p);const u=await p;if(!u)URLS.delete(k);else URLS.set(k,u);return u}
+function fillImg(el,rec){photoURL(rec).then(u=>{if(!el.isConnected)return;if(u){el.innerHTML='';const im=new Image();im.alt=(OBJ_BY[rec.id]||{}).name||'캡처';im.src=u;el.appendChild(im)}else el.textContent=GAS?'사진을 불러오지 못했어요':'사진 없음'})}
+
+/* 사진 줄이기: 긴 쪽 1600px, JPEG */
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height)),w=Math.round(im.width*sc),h=Math.round(im.height*sc);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+    try{cv.toBlob(b=>b?res(b):rej(new Error('사진 변환 실패')),'image/jpeg',.85)}catch(e){rej(e)}};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('사진을 열 수 없어요'))};im.src=u})}
+const dataURL=blob=>new Promise(res=>{try{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>res(null);r.readAsDataURL(blob)}catch(e){res(null)}});
+const b64=blob=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+
+/* ---------- 전송 ---------- */
+function send(ev){if(TEACH)return;ev.uid=ev.uid||uidNew();ev.ts=Date.now();ev.cls=S.cls;ev.team=S.teamNo;ev.num=S.num;S.queue.push(ev);save();flush()}
+let flushing=false;
+async function flush(){
+  const pill=$('#syncPill');
+  if(TEACH){pill.className='sync';pill.textContent='교사 모드 · 전송 안 함';return}
+  if(!GAS){pill.className='sync';pill.textContent='이 기기에만 저장';return}
+  if(flushing)return;flushing=true;
+  try{
+    const pend=(await penAll())||[];
+    for(const p of pend){pill.className='sync wait';pill.textContent=`사진 보내는 중 (${pend.length}장)`;
+      const data=await b64(p.blob);
+      const r=await fetch(GAS,{method:'POST',body:JSON.stringify({action:'mission',...p.ev,mime:'image/jpeg',data})});
+      const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
+      await penDel(p.ev.uid);const f=S.found[p.ev.id];if(f&&f.uid===p.ev.uid){f.fileId=j.fileId;save()}}
+    while(S.queue.length){const batch=S.queue.slice(0,20);pill.className='sync wait';pill.textContent=`전송 중 ${S.queue.length}건`;
+      const r=await fetch(GAS,{method:'POST',body:JSON.stringify({action:'events',events:batch})});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
+      const sent=new Set(batch.map(b=>b.uid));S.queue=S.queue.filter(q=>!sent.has(q.uid));save()}
+    pill.className='sync ok';pill.textContent='선생님께 전송됨 ✓';flushing=false;loadTeam();
+  }catch(e){flushing=false;const n=((await penAll())||[]).length+S.queue.length;pill.className='sync wait';pill.textContent=`전송 대기 ${n}건`}
+}
+setInterval(flush,15000);window.addEventListener('online',flush);
+
+/* ---------- 모둠·반 기록 ---------- */
+let teamRows=[],classRows=[],galView='team',teamStat={state:'idle',msg:''};
+function latestMissions(rows){const L={};rows.filter(x=>x.kind==='mission').sort((a,b)=>a.ts-b.ts).forEach(x=>{L[x.num+'|'+x.id]=x});return Object.values(L)}
+const clean=r=>(r.num=String(r.num==null?'':r.num).trim(),r.team=String(r.team==null?'':r.team).trim(),r.cls=normCls(r.cls),r);
+async function loadTeam(){
+  if(!GAS){teamStat={state:'idle',msg:'구글 시트가 연결되지 않아 이 기기에서 올린 사진만 보여요. 모둠이 태블릿 한 대를 같이 쓰면 모둠 사진첩으로 쓸 수 있어요.'};showTeamStat();return}
+  if(!S.num){teamStat={state:'wait',msg:'번호를 고르면 모둠원 기록을 불러와요.'};showTeamStat();return}
+  try{const r=await fetch(`${GAS}?mode=team&cls=${encodeURIComponent(S.cls)}&team=${encodeURIComponent(S.teamNo)}&t=${Date.now()}`,{cache:'no-store'});const j=await r.json();
+    if(!j.ok){teamStat={state:'err',msg:'모둠 기록을 불러오지 못했어요 ('+j.error+')'};showTeamStat();return}
+    teamRows=(j.rows||[]).map(clean);
+    // 이 기기에 없는 내 기록 되살리기 (다른 기기, 새로고침, 기록 지움)
+    let restored=0;
+    latestMissions(teamRows).filter(x=>x.num===String(S.num)).forEach(x=>{if(S.found[x.id]&&S.found[x.id].uid===x.uid)return;if(S.found[x.id]&&S.found[x.id].ts>x.ts)return;
+      S.found[x.id]={points:+x.points||0,guess:x.guess||null,answers:{},memo:String(x.memo||''),uid:x.uid,fileId:x.fileId,ts:x.ts,restored:true};restored++});
+    if(restored){save();renderTop()}
+    const others=new Set(teamRows.filter(x=>x.num!==String(S.num)).map(x=>x.num)).size;
+    teamStat={state:'ok',msg:`${restored?`내 기록 ${restored}개 복원 · `:''}${teamLabel()} · 모둠원 ${others}명 기록 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
+    renderMissions();if(!$('#tab-gallery').hidden)renderGallery();renderCmpOpen();showTeamStat();
+  }catch(e){teamStat={state:'err',msg:'인터넷 연결을 확인해 주세요. 모둠 기록을 불러오지 못했어요.'};showTeamStat()}}
+async function loadClass(){if(!GAS)return;try{const r=await fetch(`${GAS}?mode=class&cls=${encodeURIComponent(S.cls)}&t=${Date.now()}`,{cache:'no-store'});const j=await r.json();if(j.ok){classRows=(j.rows||[]).map(clean);renderGallery()}}catch(e){}}
+function showTeamStat(){const el=$('#teamStat');el.className='tstat '+teamStat.state;el.querySelector('span').textContent=teamStat.msg||'모둠 기록 불러오는 중...'}
+setInterval(()=>{loadTeam();if(galView==='class'&&!$('#tab-gallery').hidden)loadClass();if(cmpView==='class'&&(!$('#tab-ccmp').hidden||!$('#tab-ncmp').hidden))loadClass().then(renderCmpOpen)},25000);
+const mates=id=>latestMissions(teamRows).filter(r=>r.id===id&&r.num!==String(S.num));
+/* 내 기록을 시트 행 모양으로 */
+const myRec=id=>{const f=S.found[id];return f?{id,num:String(S.num||'나'),team:S.teamNo,cls:S.cls,points:f.points,guess:f.guess,memo:f.memo,uid:f.uid,fileId:f.fileId,me:1}:null};
+function teamRecs(id){const a=mates(id);const m=myRec(id);return m?[m,...a]:a}
+
+/* ---------- 화면 ---------- */
+function score(){return Object.values(S.found).reduce((a,f)=>a+(+f.points||0),0)}
+function renderTop(){
+  $('#scoreBadge').textContent=`★ ${score()}`;
+  const n=Object.keys(S.found).length;$('#nMission').textContent=`${n}/${OBJ.length}`;
+  $('#nGallery').textContent=OBJ.filter(o=>teamRecs(o.id).length).length;
+}
+function renderMissions(){
+  const typesTeam=ORDER.filter(t=>OBJ.some(o=>o.type===t&&teamRecs(o.id).length));
+  const mine=Object.keys(S.found).map(id=>OBJ_BY[id]).filter(Boolean);
+  const hasC=mine.some(o=>TYPES[o.type].group==='성단'),hasN=mine.some(o=>TYPES[o.type].group==='성운');
+  $('#goal').innerHTML=`<h2>${S.num?`${esc(meLabel())}의 목표: 성단 1곳 + 성운 1곳 이상 캡처`:'먼저 위에서 반, 모둠, 번호를 골라 주세요'}</h2>
+    <div class="zdots"><span class="zdot${hasC?' done':''}">성단${hasC?' ✓':''}</span><span class="zdot${hasN?' done':''}">성운${hasN?' ✓':''}</span></div>
+    <p><b style="color:var(--fg)">모둠 목표</b>: 천체 종류 5가지를 모두 찾아 사진첩 채우기 (지금 ${typesTeam.length}/5${typesTeam.length?': '+typesTeam.map(t=>TYPES[t].name).join(', '):''})</p>
+    <p>모둠원이 이미 찾은 천체에는 번호가 떠요. 서로 다른 천체를 맡아 보세요.</p>`;
+  const box=$('#missionGrid');box.innerHTML='';
+  ['성단','성운'].forEach(g=>{
+    const list=OBJ.filter(o=>TYPES[o.type].group===g);
+    const z=document.createElement('div');z.className='zone';
+    z.innerHTML=`<div class="zone-head"><h2>${g}</h2><span class="sub">${g==='성단'?'별들이 모여 있는 집단':'가스와 먼지가 모여 구름처럼 보이는 천체'} · ${list.length}곳</span></div><div class="grid"></div>`;
+    box.appendChild(z);const grid=z.querySelector('.grid');
+    list.forEach(o=>{const f=S.found[o.id],ms=mates(o.id),show=f?myRec(o.id):ms[0];
+      const b=document.createElement('button');b.className='card';
+      b.innerHTML=`<span class="thumb">?</span>${f?`<span class="stamp pop">${'★'.repeat(f.points)||'발견'}</span>`:''}
+        <span class="body"><span class="nm">${o.name}</span><span class="sterm"><span class="sl">검색</span>${o.code}</span>${o.alt?`<span class="salt">또는 ${o.alt}</span>`:''}<span class="mi">${o.mission}</span>
+        <span class="meta"><span class="chip">${o.con}</span>
+        ${f||ms.length?`<span class="chip type" style="background:${TYPES[o.type].color}">${TYPES[o.type].name}</span>`:''}</span>
+        ${f||ms.length?`<span class="mates">${f?'<span class="mate me">나</span>':''}${ms.map(m=>`<span class="mate">${esc(m.num)}번</span>`).join('')}</span>`:''}</span>`;
+      if(show)fillImg(b.querySelector('.thumb'),show);
+      b.onclick=()=>openMission(o);grid.appendChild(b)})})}
+
+/* ---------- 미션 창 ---------- */
+let cur=null,ans={},shot=null,shotURL=null,memo='',openedAt=0;
+function questionsFor(){
+  const qs=[{k:'kind',t:'캡처한 화면에서 무엇이 보였나요?',o:[['stars','작은 별들이 모여 있다'],['cloud','구름처럼 뿌옇게 퍼져 있다']]}];
+  if(ans.kind==='stars'){qs.push({k:'shape',t:'별들은 어떻게 모여 있나요?',o:[['scatter','일정한 모양 없이 흩어져 있다'],['ball','공처럼 둥글고 빽빽하다']]});qs.push({k:'color',t:'별들은 주로 무슨 색인가요?',o:[['blue','파란빛, 하얀빛'],['warm','노란빛, 붉은빛']]})}
+  if(ans.kind==='cloud')qs.push({k:'ccolor',t:'구름은 무슨 색으로 보이나요?',o:[['red','붉은색으로 빛난다'],['blue','파란색으로 빛난다'],['black','검은 그림자처럼 별빛을 가린다']]});
+  return qs}
+function openMission(o){
+  if(!S.num&&!TEACH){$('#sheet').innerHTML=`<div class="sheet-head"><h2>번호를 먼저 골라 주세요</h2><button class="x" aria-label="닫기">✕</button></div><p>화면 위쪽에서 반, 모둠, 번호를 고르면 탐사를 시작할 수 있어요.</p>`;bindClose();openSheet();return}
+  cur=o;ans={};memo='';setShot(null);if(S.found[o.id]){showReveal(true);return}showHow()}
+function setShot(b){shot=b;if(shotURL)URL.revokeObjectURL(shotURL);shotURL=b?URL.createObjectURL(b):null}
+function showHow(){
+  const o=cur;
+  const how=['찾으면 천체를 화면 가운데에 두고 크게 확대한 뒤 캡처해요.'];
+  if(o.tip)how.splice(0,1,o.tip);
+  if(o.south)how.splice(1,0,'<span class="alert">우리나라에서는 지평선 아래에 있어요. 스텔라리움 앱에서 지면(지형)을 끄세요.</span>');
+  $('#sheet').innerHTML=`<div class="sheet-head"><div><h2>${o.name}</h2><div class="mi" style="font-size:15px">${o.mission}</div></div><button class="x" aria-label="닫기">✕</button></div>
+   <div class="sbox"><div class="sbl">스텔라리움 검색창에 이렇게 입력해요</div>
+     <div class="sbrow"><span class="sbig">${o.code}</span><button class="ghost sbcopy" type="button" data-q="${o.code}">복사</button></div>
+     ${o.alt?`<div class="sbrow"><span class="sbalt">안 나오면 <b>${o.alt}</b></span><button class="ghost sbcopy" type="button" data-q="${o.alt}">복사</button></div>`:''}</div>
+   <div class="howto">${how.map(h=>`<div>${h}</div>`).join('')}<div style="color:var(--muted)">별자리: ${o.con} · 관측 도구: 스텔라리움 앱</div></div>
+   <div class="sec"><h3>1. 캡처 사진 올리기</h3><p>사진첩(갤러리)에서 고르거나, PC에서는 캡처 후 여기서 Ctrl + V로 붙여 넣어요.</p>
+     <div class="drop" id="drop" role="button" tabindex="0" aria-label="캡처 사진 고르기"><b>사진을 여기로 끌어다 놓거나</b><span>아래 버튼으로 골라요</span></div>
+     <input type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,.heif" id="fileIn" hidden>
+     <div class="rowbtns"><button class="cta" id="pickBtn" type="button" style="margin-top:0;width:auto;padding:10px 22px;font-size:19px">사진 고르기</button><button class="ghost" id="pasteBtn" type="button">클립보드에서 붙여넣기</button></div></div>
+   <div class="sec"><h3>2. 관찰 질문</h3><p>올린 캡처 사진을 보고 답해요.</p><div id="qs"></div></div>
+   <button class="cta" id="submit" disabled>관찰 결과 확인하기</button><div class="need" id="need"></div>`;
+  openedAt=Date.now();
+  const drop=$('#drop'),fi=$('#fileIn');
+  fi.onchange=()=>{if(fi.files&&fi.files[0])takeFile(fi.files[0]);fi.value=''};
+  $('#pickBtn').onclick=()=>fi.click();
+  drop.onclick=()=>fi.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
+  $('#pasteBtn').onclick=pasteClip;
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)takeFile(f)});
+  $('#sheet').querySelectorAll('.sbcopy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.q);b.textContent='복사됨 ✓'}catch(e){b.textContent='직접 입력해 주세요'}setTimeout(()=>b.textContent='복사',2000)});
+  bindClose();renderQs();openSheet()}
+document.addEventListener('paste',e=>{if($('#overlay').hidden||!$('#drop'))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();takeFile(it.getAsFile())}});
+const isImg=f=>f&&(/^image\//.test(f.type||'')||/\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(f.name||''));
+async function takeFile(f){
+  if(!isImg(f)){$('#need').textContent='사진 파일(png, jpg 등)만 올릴 수 있어요.';return}
+  $('#need').textContent='사진 준비 중...';
+  let b=null;try{b=await shrink(f)}catch(e){b=null}
+  if(!b){if(/heic|heif/i.test((f.type||'')+(f.name||''))){$('#need').textContent='이 사진 형식(HEIC)은 열 수 없어요. 화면 캡처(스크린샷) 사진을 골라 주세요.';return}
+    b=f.slice(0,f.size,f.type||'image/png')}
+  setShot(b);drawShot();updateSubmit()}
+async function pasteClip(){
+  try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){takeFile(new File([await it.getType(t)],'paste.png',{type:t}));return}}
+    $('#need').textContent='클립보드에 사진이 없어요. 먼저 화면을 캡처해 주세요.'}
+  catch(e){$('#need').textContent='이 브라우저에서는 버튼으로 붙여넣기가 안 돼요. 이 창에서 Ctrl + V를 눌러 보세요.'}}
+function drawShot(){const d=$('#drop');if(!d)return;
+  if(shot){d.classList.add('has');d.innerHTML='<div style="padding:40px;text-align:center;color:var(--muted)">미리보기 준비 중...</div>';$('#pickBtn').textContent='다른 사진으로 바꾸기';
+    const mine=shot;const r=new FileReader();
+    r.onload=()=>{if(shot!==mine||!d.isConnected)return;const im=new Image();im.alt='올린 캡처 사진';
+      im.onload=()=>{d.innerHTML='';d.appendChild(im)};
+      im.onerror=()=>{d.innerHTML='<div style="padding:30px;text-align:center;color:var(--warn)">사진은 들어갔지만 이 브라우저에서 미리보기를 보여 줄 수 없어요.</div>'};
+      im.src=r.result};
+    r.onerror=()=>{d.innerHTML='<div style="padding:30px;text-align:center;color:var(--warn)">미리보기를 만들지 못했어요. 다른 사진으로 바꿔 보세요.</div>'};
+    r.readAsDataURL(mine)}
+  else{d.classList.remove('has');d.innerHTML='<b>사진을 여기로 끌어다 놓거나</b><span>아래 버튼으로 골라요</span>';$('#pickBtn').textContent='사진 고르기'}}
+function updateSubmit(){const s=$('#submit');if(!s)return;const qs=questionsFor();const miss=[];
+  if(!shot)miss.push('캡처 사진');if(!qs.every(q=>ans[q.k]))miss.push('질문 답');
+  s.disabled=miss.length>0;$('#need').textContent=miss.length?'남은 것: '+miss.join(', '):''}
+function renderQs(){const box=$('#qs');box.innerHTML='';
+  questionsFor().forEach(q=>{const d=document.createElement('div');d.className='sec';d.style.marginTop='12px';
+    d.innerHTML=`<p style="color:var(--fg);font-size:16px">${q.t}</p><div class="opts">${q.o.map(([v,l])=>`<button class="opt" aria-pressed="${ans[q.k]===v}" data-k="${q.k}" data-v="${v}">${l}</button>`).join('')}</div>`;box.appendChild(d)});
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;ans[k]=b.dataset.v;if(k==='kind'){delete ans.shape;delete ans.color;delete ans.ccolor}renderQs()});
+  $('#submit').onclick=finish;updateSubmit()}
+function grade(o,a){const T=truth(o.type);let p=0,guess;
+  if(a.kind==='stars')guess=a.shape==='ball'?'globular':'open';else guess={red:'emission',blue:'reflection',black:'dark'}[a.ccolor];
+  if(a.kind===T.kind)p=T.kind==='stars'?1+(a.shape===T.shape)+(a.color===T.color):1+(a.ccolor===T.ccolor?2:0);
+  return{points:p,guess}}
+async function finish(){
+  const o=cur,r=grade(o,ans),secs=Math.round((Date.now()-openedAt)/1000),m=memo.trim(),uid=uidNew();
+  $('#submit').disabled=true;$('#submit').textContent='저장하는 중...';
+  const old=S.found[o.id];if(old&&old.uid)imgDel(old.uid);
+  await imgPut(uid,shot);{const du=await dataURL(shot);if(du)URLS.set('u'+uid,du)}
+  S.found[o.id]={points:r.points,guess:r.guess,answers:{...ans},memo:m,secs,uid,fileId:null,ts:Date.now()};save();
+  if(!TEACH){const ev={uid,ts:Date.now(),cls:S.cls,team:S.teamNo,num:S.num,kind:'mission',id:o.id,points:r.points,guess:r.guess,memo:m,secs,extra:{answers:{...ans}}};
+    await penPut(uid,{ev,blob:shot});flush()}
+  showReveal(false);renderAll()}
+function showReveal(again){
+  const o=cur,f=S.found[o.id],T=TYPES[o.type];let v;
+  if(f.guess===o.type)v=['good','관찰 성공!',`여러분이 본 대로 ${T.name}이에요.`];
+  else if(f.restored&&!f.guess)v=['miss','저장된 기록을 불러왔어요',`이 천체는 ${T.name}이에요.`];
+  else{const G=TYPES[f.guess];v=['miss','앗, 다시 보면?',`여러분은 ${G?G.name:'다른 것'}처럼 봤지만 실제로는 ${T.name}이에요. ${hint(o.type)}`]}
+  const ms=mates(o.id);
+  $('#sheet').innerHTML=`<div class="sheet-head"><div><div class="sterm" style="margin-bottom:6px"><span class="sl">검색</span>${o.code}</div><h2>${o.name}</h2></div><button class="x" aria-label="닫기">✕</button></div>
+   <div id="myShot" class="bigimg" style="display:grid;place-items:center;min-height:160px;color:var(--muted)">사진 불러오는 중...</div>
+   <div class="verdict ${v[0]}"><div class="big">${v[1]} <span class="stars">${'★'.repeat(f.points)}${'☆'.repeat(3-f.points)}</span></div><div>${v[2]}</div></div>
+   <div class="typebox"><span class="name" style="color:${T.color}">${T.name}</span><span>${T.desc}</span><span style="color:var(--muted)">위치: ${T.where}</span></div>
+   ${f.memo?`<div class="mymemo"><b>내 관측 메모</b> ${esc(f.memo)}</div>`:''}
+   ${ms.length?`<div class="sec"><h3>모둠원도 찾았어요</h3><div class="feed">${ms.map((m,i)=>`<div class="fitem"><div class="ph" data-i="${i}"></div><div><b>${esc(m.num)}번</b> ${'★'.repeat(+m.points||0)}<p>${esc(m.memo)}</p></div></div>`).join('')}</div></div>`:''}
+   <div class="fact">알고 있었나요? ${o.fact}</div>
+   <div class="rowbtns" style="margin-top:12px"><button class="cta" id="done" style="margin-top:0;flex:1">사진첩에 넣기</button>${again?'<button class="ghost" id="redo">다시 캡처하기</button>':''}</div>`;
+  bindClose();openSheet();
+  photoURL(myRec(o.id)).then(u=>{const d=$('#myShot');if(!d)return;if(u){const im=document.createElement('img');im.className='bigimg';im.alt=o.name+' 캡처';im.src=u;d.replaceWith(im)}else d.textContent='사진을 불러오지 못했어요'});
+  $('#sheet').querySelectorAll('.fitem .ph').forEach(el=>{const m=ms[+el.dataset.i];photoURL(m).then(u=>{if(u&&el.isConnected){const im=document.createElement('img');im.alt='';im.src=u;el.replaceWith(im)}})});
+  $('#done').onclick=()=>{closeSheet();renderAll()};
+  const rd=$('#redo');if(rd)rd.onclick=()=>{ans={};memo='';setShot(null);showHow()}}
+const hint=t=>({open:'별들이 모양 없이 흩어져 있고 파랗게 빛나는지 다시 확인해 보세요.',globular:'확대하면 수많은 별이 공처럼 빽빽하게 모여 있어요.',emission:'구름이 스스로 붉게 빛나고 있어요.',reflection:'가운데 밝은 별 주변이 파랗게 빛나요.',dark:'밝은 배경 앞에서 검은 그림자처럼 별빛을 가리고 있어요.'})[t];
+function bindClose(){$('#sheet .x').onclick=closeSheet}
+function openSheet(){$('#overlay').hidden=false;$('#sheet').scrollTop=0}
+function closeSheet(){$('#overlay').hidden=true}
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#present').hidden=true}});
+
+/* ---------- 사진첩 ---------- */
+function galRows(){if(galView==='team')return null;return latestMissions(classRows).map(r=>(r.num===String(S.num)&&r.team===String(S.teamNo)&&S.found[r.id]?myRec(r.id):r))}
+function renderGallery(){
+  const box=$('#galShelves');box.innerHTML='';const cls=galRows();
+  ORDER.forEach(t=>{const T=TYPES[t],list=OBJ.filter(o=>o.type===t);
+    let items=[];list.forEach(o=>{(cls?cls.filter(r=>r.id===o.id):teamRecs(o.id)).forEach(r=>items.push({o,r}))});
+    const got=list.filter(o=>items.some(x=>x.o===o)).length;
+    const sec=document.createElement('div');sec.className='shelf';
+    sec.innerHTML=`<div class="shelf-head"><span class="dot" style="background:${T.color}"></span><h2>${got?T.name:'??? '+T.group}</h2><span class="sub">${T.group} · ${cls?'우리 반':'우리 모둠'} ${got}/${list.length}곳 · 사진 ${items.length}장</span></div><div class="gal"></div>`;
+    const gal=sec.querySelector('.gal');
+    if(!items.length){list.forEach(()=>{const e=document.createElement('div');e.className='gi empty';e.textContent='아직 못 찾았어요';gal.appendChild(e)})}
+    items.forEach(({o,r})=>{const b=document.createElement('button');b.className='gi';
+      b.innerHTML=`<div class="ph">불러오는 중</div><div class="lbl"><b>${esc(o.name)}</b><small>${cls?esc(r.team)+'모둠 ':''}${r.me?'나':esc(r.num)+'번'} ${'★'.repeat(+r.points||0)}</small><small>${esc(r.memo)}</small></div>`;
+      fillImg(b.querySelector('.ph'),r);b.onclick=()=>viewPhoto(o,r);gal.appendChild(b)});
+    box.appendChild(sec)})}
+function viewPhoto(o,r){const T=TYPES[o.type];
+  $('#sheet').innerHTML=`<div class="sheet-head"><div><div class="code">${o.code}</div><h2>${esc(o.name)}</h2></div><button class="x" aria-label="닫기">✕</button></div>
+   <div id="vp" class="bigimg" style="display:grid;place-items:center;min-height:160px;color:var(--muted)">사진 불러오는 중...</div>
+   <div class="mymemo"><b>${r.me?'내':esc((galView==='class'?r.team+'모둠 ':'')+r.num+'번')} 관측 메모</b> ${esc(r.memo)}</div>
+   <div class="typebox"><span class="name" style="color:${T.color}">${T.name}</span><span>${T.desc}</span></div><div class="fact">${o.fact}</div>`;
+  bindClose();openSheet();photoURL(r).then(u=>{const d=$('#vp');if(!d)return;if(u){const im=document.createElement('img');im.className='bigimg';im.alt=o.name;im.src=u;d.replaceWith(im)}else d.textContent='사진을 불러오지 못했어요'})}
+$('#vTeam').onclick=()=>{galView='team';$('#vTeam').setAttribute('aria-pressed','true');$('#vClass').setAttribute('aria-pressed','false');renderGallery()};
+$('#vClass').onclick=()=>{if(!GAS){teamStat={state:'err',msg:'반 전체 사진은 구글 시트를 연결해야 볼 수 있어요.'};showTeamStat();return}
+  galView='class';$('#vClass').setAttribute('aria-pressed','true');$('#vTeam').setAttribute('aria-pressed','false');renderGallery();loadClass()};
+$('#teamReload').onclick=()=>{loadTeam();if(galView==='class')loadClass()};
+
+
+/* ---------- 성단·성운 비교 ---------- */
+let cmpView='team';
+const CMPQ={
+ '성단':{q:['어느 쪽 별이 더 많이, 더 빽빽하게 모여 있나요?','별들이 모인 모양은 각각 어떤가요?','별의 색은 각각 주로 무슨 색인가요?','왜 이런 차이가 생길까요? (별의 나이를 생각해 봐요)'],
+   rows:[['별의 수','수십~수만 개','수만~수십만 개'],['모양','일정한 모양 없이 흩어짐','공 모양으로 빽빽함'],['별의 색','파란색 (젊은 별)','붉은색 (늙은 별)'],['위치','주로 우리은하 나선팔','우리은하 중심부와 원반을 둘러싼 구형 공간']]},
+ '성운':{q:['세 종류 성운의 색은 각각 어떻게 다른가요?','스스로 빛을 내는 성운은 어느 것일까요?','검게 보이는 성운 뒤에는 무엇이 있나요?','성운 근처의 밝은 별은 어떤 역할을 할까요?'],
+   rows:[['색','붉은색','파란색','검은색'],['빛','근처 뜨거운 별의 에너지를 받아 스스로 빛을 냄','근처 별빛을 반사함','빛을 내지 않음'],['보이는 까닭','가스가 스스로 빛나서','먼지가 별빛을 반사해서','뒤쪽 별빛이나 성운 빛을 가려서']]}};
+function cmpItems(t){const out=[];const cls=cmpView==='class'?latestMissions(classRows).map(r=>(r.num===String(S.num)&&r.team===String(S.teamNo)&&S.found[r.id]?myRec(r.id):r)):null;
+  OBJ.filter(o=>o.type===t).forEach(o=>{(cls?cls.filter(r=>r.id===o.id):teamRecs(o.id)).forEach(r=>out.push({o,r}))});return out}
+function renderCompare(g){
+  const box=document.querySelector(`.cmp[data-g="${g}"]`);if(!box)return;
+  const ts=ORDER.filter(t=>TYPES[t].group===g),Q=CMPQ[g];
+  box.innerHTML=`<div class="cmp-top"><div><h2>${g} 비교하기</h2><p>${cmpView==='class'?'우리 반':'우리 모둠'}이 찾은 사진을 종류별로 나란히 놓고 비교해요. 사진을 누르면 크게 볼 수 있어요.</p></div>
+     <div class="seg"><button class="tog" data-v="team" aria-pressed="${cmpView==='team'}">우리 모둠</button><button class="tog" data-v="class" aria-pressed="${cmpView==='class'}">우리 반 전체</button></div></div>
+   <div class="cols" style="grid-template-columns:repeat(${ts.length},minmax(0,1fr))"></div>
+   <div class="points"><h3>비교해 봐요</h3><ol>${Q.q.map(x=>`<li>${x}</li>`).join('')}</ol>
+     <details><summary>과학자들의 정리 보기</summary><div class="ans"><table><thead><tr><th></th>${ts.map(t=>`<th style="color:${TYPES[t].color}">${TYPES[t].name}</th>`).join('')}</tr></thead>
+     <tbody>${Q.rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></div>`;
+  const cols=box.querySelector('.cols');
+  ts.forEach(t=>{const T=TYPES[t],items=cmpItems(t);const found=items.length>0;
+    const c=document.createElement('div');c.className='col';c.style.setProperty('--c',found?T.color:'var(--muted)');
+    c.innerHTML=`<h3>${found?T.name:'??? '+g}<small>사진 ${items.length}장</small></h3>`;
+    if(!found){const n=document.createElement('div');n.className='none';n.textContent='아직 이 종류를 찾지 못했어요';c.appendChild(n)}
+    items.forEach(({o,r})=>{const b=document.createElement('button');b.className='gi';
+      b.innerHTML=`<div class="ph">불러오는 중</div><div class="lbl"><b>${esc(o.name)}</b><small>${cmpView==='class'?esc(r.team)+'모둠 ':''}${r.me?'나':esc(r.num)+'번'}</small></div>`;
+      fillImg(b.querySelector('.ph'),r);b.onclick=()=>viewPhoto(o,r);c.appendChild(b)});
+    cols.appendChild(c)});
+  box.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{if(b.dataset.v==='class'&&!GAS){b.textContent='시트 연결 필요';return}
+    cmpView=b.dataset.v;renderCompare(g);if(cmpView==='class')loadClass().then(()=>renderCompare(g))})}
+function renderCmpOpen(){if(!$('#tab-ccmp').hidden)renderCompare('성단');if(!$('#tab-ncmp').hidden)renderCompare('성운')}
+
+/* ---------- 발표 화면 ---------- */
+let PS={slides:[],i:0};
+function buildSlides(){
+  const sl=[];const all=OBJ.filter(o=>teamRecs(o.id).length);
+  const nums=new Set();OBJ.forEach(o=>teamRecs(o.id).forEach(r=>nums.add(r.num)));
+  sl.push({html:`<div class="ptitle">${esc(teamLabel())}</div><div class="pbig">천체 ${all.length}곳 · 사진 ${OBJ.reduce((a,o)=>a+teamRecs(o.id).length,0)}장</div>
+    <div class="pdesc">스텔라리움으로 찾은 우리은하 속 성단과 성운 · 참여 ${nums.size}명</div>`});
+  ORDER.forEach(t=>{const items=[];OBJ.filter(o=>o.type===t).forEach(o=>teamRecs(o.id).forEach(r=>items.push({o,r})));if(!items.length)return;
+    sl.push({html:`<div class="pkind" style="color:${TYPES[t].color}">${TYPES[t].name}</div>
+      <div class="pgrid">${items.slice(0,6).map((x,i)=>`<div class="pcard"><img alt="${esc(x.o.name)}" data-k="${i}"><div><b>${esc(x.o.name)}</b> · ${x.r.me?'나':esc(x.r.num)+'번'}<br>${esc(x.r.memo)}</div></div>`).join('')}</div>
+      <div class="pdesc">${TYPES[t].desc}</div>`,items})});
+  const missing=ORDER.filter(t=>!OBJ.some(o=>o.type===t&&teamRecs(o.id).length));
+  sl.push({html:`<div class="pkind">정리</div><div class="pdesc" style="color:var(--fg)">성단은 <b style="color:var(--gold)">별들의 집단</b>, 성운은 <b style="color:var(--gold)">가스와 먼지의 구름</b></div>
+    <div class="pdesc">${missing.length?`아직 못 찾은 종류: ${missing.map(t=>TYPES[t].name).join(', ')}`:'천체 종류 5가지를 모두 찾았어요!'}</div>`});
+  return sl}
+function showSlide(k){PS.i=Math.max(0,Math.min(PS.slides.length-1,k));const s=PS.slides[PS.i];
+  $('#present').innerHTML=`<div class="pslide">${s.html}</div><div class="pnav"><button class="tool" id="pPrev" ${PS.i?'':'disabled'}>◀ 이전</button><span class="pcount">${PS.i+1} / ${PS.slides.length}</span><button class="tool" id="pNext" ${PS.i<PS.slides.length-1?'':'disabled'}>다음 ▶</button><button class="tool" id="pClose">닫기</button></div>`;
+  if(s.items)$('#present').querySelectorAll('img[data-k]').forEach(im=>{photoURL(s.items[+im.dataset.k].r).then(u=>{if(u)im.src=u})});
+  $('#pPrev').onclick=()=>showSlide(PS.i-1);$('#pNext').onclick=()=>showSlide(PS.i+1);$('#pClose').onclick=()=>$('#present').hidden=true}
+$('#presentBtn').onclick=async()=>{PS.slides=buildSlides();$('#present').hidden=false;showSlide(0);if(GAS&&S.num){await loadTeam();PS.slides=buildSlides();showSlide(PS.i)}};
+document.addEventListener('keydown',e=>{if($('#present').hidden)return;if(e.key==='ArrowRight')showSlide(PS.i+1);if(e.key==='ArrowLeft')showSlide(PS.i-1)});
+
+/* ---------- 반·모둠·번호 ---------- */
+function fillSelects(){
+  $('#clsSel').innerHTML=CLASSES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('#teamSel').innerHTML=Array.from({length:NTEAMS},(_,i)=>`<option value="${i+1}">${i+1}모둠</option>`).join('');
+  $('#numSel').innerHTML='<option value="">고르기</option>'+Array.from({length:NSTU},(_,i)=>`<option value="${i+1}">${i+1}번</option>`).join('');
+  if(!CLASSES.includes(S.cls))S.cls=CLASSES[0];syncSelects()}
+function syncSelects(){$('#clsSel').value=S.cls;$('#teamSel').value=S.teamNo;$('#numSel').value=S.num}
+function changeTeam(){const c=$('#clsSel').value,t=$('#teamSel').value,n=$('#numSel').value;
+  if(Object.keys(S.found).length&&S.num&&(c!==S.cls||t!==S.teamNo||n!==S.num)&&!TEACH){
+    if(!window.__swap){window.__swap=1;$('#banner').textContent='이미 다른 번호로 기록한 내용이 있어요. 다른 학생이면 「처음부터 다시」로 이 기기 기록을 지운 뒤 골라 주세요.';$('#banner').hidden=false;syncSelects();setTimeout(()=>window.__swap=0,100);return}}
+  S.cls=c;S.teamNo=t;S.num=n;save();teamRows=[];classRows=[];renderAll();loadTeam()}
+['#clsSel','#teamSel','#numSel'].forEach(s=>$(s).onchange=changeTeam);
+$('#resetBtn').onclick=()=>{$('#resetConfirm').hidden=false};
+$('#resetNo').onclick=()=>{$('#resetConfirm').hidden=true};
+$('#resetYes').onclick=async()=>{const keep={cls:S.cls,teamNo:S.teamNo};S={...keep,num:'',found:{},quiz:{},feat:{},sum:{},queue:TEACH?[]:S.queue};
+  await imgClear();URLS.clear();save();$('#resetConfirm').hidden=true;$('#banner').hidden=true;syncSelects();renderAll()};
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('section[id^="tab-"]').forEach(s=>s.hidden=s.id!=='tab-'+t.dataset.tab);
+  if(t.dataset.tab==='gallery'){renderGallery();showTeamStat()}if(t.dataset.tab==='ccmp')renderCompare('성단');if(t.dataset.tab==='ncmp'){renderCompare('성운')}if(t.dataset.tab!=='mission'&&t.dataset.tab!=='gallery'&&cmpView==='class')loadClass().then(renderCmpOpen)});
+
+/* ---------- 선생님 ---------- */
+let PIN='',dashRows=[],dashErr='',dashTeam=null;
+$('#teacherBtn').onclick=()=>{
+  if(TEACH){openDash();return}
+  if(!GAS){$('#sheet').innerHTML=`<div class="sheet-head"><h2>선생님 화면</h2><button class="x" aria-label="닫기">✕</button></div><p>선생님 화면은 구글 시트를 연결해야 쓸 수 있어요. 지금은 이 기기에만 저장돼요.</p><button class="cta" id="tOnly">교사 모드로 시범 보이기</button>`;bindClose();openSheet();$('#tOnly').onclick=()=>{closeSheet();enterTeacher()};return}
+  $('#sheet').innerHTML=`<div class="sheet-head"><h2>선생님 화면</h2><button class="x" aria-label="닫기">✕</button></div>
+   <form class="pinbox" id="pinForm"><label for="pinIn">PIN 번호</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><button class="cta" type="submit">들어가기</button><div class="need" id="pinErr"></div></form>`;
+  bindClose();openSheet();$('#pinIn').focus();
+  $('#pinForm').onsubmit=async e=>{e.preventDefault();PIN=$('#pinIn').value.trim();$('#pinErr').textContent='확인 중...';
+    if(await loadDash()){closeSheet();enterTeacher();openDash()}else $('#pinErr').textContent=dashErr}};
+async function loadDash(){try{const r=await fetch(`${GAS}?pin=${encodeURIComponent(PIN)}&t=${Date.now()}`,{cache:'no-store'});const j=await r.json();
+  if(!j.ok){dashErr=j.error==='pin'?'PIN이 맞지 않아요.':'시트에서 읽지 못했어요: '+j.error;return false}dashRows=(j.rows||[]).map(clean);$('#dStatus').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';return true}
+  catch(e){dashErr='인터넷 연결 또는 웹 앱 주소를 확인해 주세요.';return false}}
+function openDash(){if(!GAS){return}$('#dash').hidden=false;$('#dCls').innerHTML=CLASSES.map(c=>`<option>${esc(c)}</option>`).join('');$('#dCls').value=S.cls;renderDash()}
+function renderDash(){const cls=$('#dCls').value;const rows=latestMissions(dashRows.filter(r=>r.cls===cls));
+  let h='<table><thead><tr><th>모둠</th>'+ORDER.map(t=>`<th style="color:${TYPES[t].color}">${TYPES[t].name}</th>`).join('')+'<th>사진</th><th>학생</th></tr></thead><tbody>';
+  for(let t=1;t<=NTEAMS;t++){const tr=rows.filter(r=>r.team===String(t));
+    h+=`<tr><td>${t}모둠</td>${ORDER.map(ty=>{const n=new Set(tr.filter(r=>OBJ_BY[r.id]&&OBJ_BY[r.id].type===ty).map(r=>r.id)).size;return`<td><button class="mcell ${n?'on':''}" data-t="${t}">${n||'·'}</button></td>`}).join('')}
+      <td><button class="mcell" data-t="${t}">${tr.length}</button></td><td>${new Set(tr.map(r=>r.num)).size}명</td></tr>`}
+  $('#dMatrix').innerHTML=h+'</tbody></table>';
+  $('#dMatrix').querySelectorAll('.mcell').forEach(b=>b.onclick=()=>{dashTeam=b.dataset.t;renderDGal()});
+  renderDGal()}
+function renderDGal(){const box=$('#dGal');if(!dashTeam){box.innerHTML='';return}const cls=$('#dCls').value;
+  const all=dashRows.filter(r=>r.cls===cls&&r.team===dashTeam&&r.kind==='mission').sort((a,b)=>b.ts-a.ts);
+  box.innerHTML=`<div class="shelf-head"><h2>${esc(cls)}반 ${esc(dashTeam)}모둠 캡처</h2><span class="sub">${all.length}장 (다시 올린 사진 포함)</span></div><div class="gal"></div>`;
+  const gal=box.querySelector('.gal');if(!all.length)gal.innerHTML='<div class="gi empty">아직 올린 사진이 없어요</div>';
+  all.forEach(r=>{const o=OBJ_BY[r.id];if(!o)return;const hid=r.hidden===true||r.hidden==='TRUE'||r.hidden==='1'||r.hidden===1;
+    const d=document.createElement('div');d.className='gi'+(hid?' hidden':'');
+    d.innerHTML=`<div class="ph">불러오는 중</div><div class="lbl"><b>${esc(o.name)}</b><small>${esc(r.num)}번 · ${'★'.repeat(+r.points||0)} · ${new Date(r.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small><small>${esc(r.memo)}</small><button class="ghost hide">${hid?'다시 보이기':'사진 숨기기'}</button></div>`;
+    fillImg(d.querySelector('.ph'),r);
+    d.querySelector('.hide').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='처리 중...';
+      try{const res=await fetch(GAS,{method:'POST',body:JSON.stringify({action:'hide',pin:PIN,uid:r.uid,hidden:!hid})});const j=await res.json();if(!j.ok)throw 0;r.hidden=!hid;renderDGal()}catch(e){ev.target.textContent='실패: 다시 눌러 주세요';ev.target.disabled=false}};
+    gal.appendChild(d)})}
+$('#dCls').onchange=()=>{dashTeam=null;renderDash()};
+$('#dRefresh').onclick=async()=>{if(await loadDash())renderDash();else $('#dStatus').textContent=dashErr};
+$('#dClose').onclick=()=>{$('#dash').hidden=true};
+$('#tbDash').onclick=()=>{if(GAS)openDash()};
+function enterTeacher(){TEACH=true;SAVED=JSON.stringify(S);S={...S,found:{},quiz:{},feat:{},sum:{},queue:[]};
+  $('#teachbar').hidden=false;$('#teacherBtn').textContent='캡처 현황';$('#resetBtn').textContent='시범 기록 지우기';if(!GAS)$('#tbDash').hidden=true;flush();renderAll()}
+function exitTeacher(){TEACH=false;try{S=JSON.parse(SAVED)}catch(e){}$('#teachbar').hidden=true;$('#dash').hidden=true;PIN='';
+  $('#teacherBtn').textContent='선생님';$('#resetBtn').textContent='처음부터 다시';syncSelects();flush();renderAll();loadTeam()}
+$('#tbExit').onclick=exitTeacher;
+
+/* ---------- 시작 ---------- */
+function renderAll(){renderTop();renderMissions();if(!$('#tab-gallery').hidden)renderGallery();renderCmpOpen()}
+(async()=>{
+  try{localStorage.setItem('mw-test','1');localStorage.removeItem('mw-test')}catch(e){$('#banner').textContent='이 브라우저는 기록을 기기에 저장하지 못해요. 시크릿 창이면 일반 창으로 열어 주세요.';$('#banner').hidden=false}
+  await idbOpen();if(!idb){$('#banner').textContent='이 브라우저는 사진을 저장하지 못해요. 크롬이나 사파리 일반 창으로 열어 주세요.';$('#banner').hidden=false}
+  fillSelects();renderAll();flush();loadTeam();window.__appReady=true;
+  if(location.hash==='#teacher')$('#teacherBtn').click()})();
+</script>
+</body>
+</html>
